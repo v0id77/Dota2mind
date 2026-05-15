@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dota Mind — Узнай своего героя</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/framer-motion/10.16.4/framer-motion.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #0a0a0f; font-family: 'Inter', sans-serif; }
+    #root { min-height: 100vh; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 2px; }
+
+    /* Tailwind-like utility classes */
+    .min-h-screen { min-height: 100vh; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .inset-0 { top:0;right:0;bottom:0;left:0; }
+    .overflow-hidden { overflow: hidden; }
+    .z-0 { z-index: 0; }
+    .z-10 { z-index: 10; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+    .w-2 { width: 8px; }
+    .h-2 { height: 8px; }
+    .w-8 { width: 32px; }
+    .h-1 { height: 4px; }
+    .h-1\.5 { height: 6px; }
+    .w-14 { width: 56px; }
+    .h-14 { height: 56px; }
+    .w-16 { width: 64px; }
+    .h-16 { height: 64px; }
+    .w-80 { width: 320px; }
+    .h-40 { height: 160px; }
+    .max-w-sm { max-width: 384px; }
+    .max-w-md { max-width: 448px; }
+    .max-w-xl { max-width: 576px; }
+    .max-w-2xl { max-width: 672px; }
+    .max-w-3xl { max-width: 768px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mb-5 { margin-bottom: 20px; }
+    .mb-6 { margin-bottom: 24px; }
+    .mb-8 { margin-bottom: 32px; }
+    .mb-10 { margin-bottom: 40px; }
+    .mb-12 { margin-bottom: 48px; }
+    .mb-16 { margin-bottom: 64px; }
+    .mt-0\.5 { margin-top: 2px; }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .mt-6 { margin-top: 24px; }
+    .mt-8 { margin-top: 32px; }
+    .mr-3 { margin-right: 12px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .px-5 { padding-left: 20px; padding-right: 20px; }
+    .px-6 { padding-left: 24px; padding-right: 24px; }
+    .px-8 { padding-left: 32px; padding-right: 32px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .py-4 { padding-top: 16px; padding-bottom: 16px; }
+    .py-5 { padding-top: 20px; padding-bottom: 20px; }
+    .py-10 { padding-top: 40px; padding-bottom: 40px; }
+    .py-16 { padding-top: 64px; padding-bottom: 64px; }
+    .p-3 { padding: 12px; }
+    .p-4 { padding: 16px; }
+    .p-5 { padding: 20px; }
+    .p-6 { padding: 24px; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-6 { gap: 24px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+    .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-cols-6 { grid-template-columns: repeat(6, 1fr); }
+    .rounded-full { border-radius: 9999px; }
+    .rounded-lg { border-radius: 8px; }
+    .rounded-xl { border-radius: 12px; }
+    .rounded-2xl { border-radius: 16px; }
+    .border { border-width: 1px; border-style: solid; }
+    .outline-none { outline: none; }
+    .transition-all { transition: all 0.2s; }
+    .transition-colors { transition: color 0.15s; }
+    .transition-opacity { transition: opacity 0.15s; }
+    .opacity-0 { opacity: 0; }
+    .opacity-40 { opacity: 0.4; }
+    .opacity-50 { opacity: 0.5; }
+    .opacity-60 { opacity: 0.6; }
+    .opacity-70 { opacity: 0.7; }
+    .opacity-80 { opacity: 0.8; }
+    .object-cover { object-fit: cover; }
+    .object-top { object-position: top; }
+    .aspect-square { aspect-ratio: 1 / 1; }
+    .flex-shrink-0 { flex-shrink: 0; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.6; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .uppercase { text-transform: uppercase; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-black { font-weight: 900; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+    .text-2xl { font-size: 24px; }
+    .text-3xl { font-size: 30px; }
+    .text-4xl { font-size: 36px; }
+    .text-5xl { font-size: 48px; }
+    .text-7xl { font-size: 72px; }
+    .text-white { color: #fff; }
+    .text-white\/30 { color: rgba(255,255,255,0.3); }
+    .text-white\/40 { color: rgba(255,255,255,0.4); }
+    .text-white\/50 { color: rgba(255,255,255,0.5); }
+    .text-white\/60 { color: rgba(255,255,255,0.6); }
+    .text-white\/70 { color: rgba(255,255,255,0.7); }
+    .text-white\/80 { color: rgba(255,255,255,0.8); }
+    .text-green-400 { color: #4ade80; }
+    .text-red-400 { color: #f87171; }
+    .bg-white\/10 { background: rgba(255,255,255,0.1); }
+    .border-white\/10 { border-color: rgba(255,255,255,0.1); }
+    .whitespace-nowrap { white-space: nowrap; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .inline-flex { display: inline-flex; }
+    .bottom-full { bottom: 100%; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .pt-16 { padding-top: 64px; }
+    .top-0 { top: 0; }
+    .left-0 { left: 0; }
+    .right-0 { right: 0; }
+    .top-2 { top: 8px; }
+    .right-2 { right: 8px; }
+    .bottom-6 { bottom: 24px; }
+    .right-6 { right: 24px; }
+    .group { position: relative; }
+    .group:hover .group-hover\:opacity-100 { opacity: 1; }
+
+    /* Responsive */
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; }
+    }
+    @media (min-width: 768px) {
+      .md\:text-2xl { font-size: 24px; }
+      .md\:text-4xl { font-size: 36px; }
+      .md\:text-7xl { font-size: 72px; }
+      .md\:block { display: block; }
+    }
+
+    /* Button reset */
+    button { background: none; border: none; cursor: pointer; font-family: inherit; }
+    input { font-family: inherit; }
+
+    /* Pulse animation for particles */
+    @keyframes float {
+      0%, 100% { transform: translateY(-10px); opacity: 0.3; }
+      50% { transform: translateY(10px); opacity: 0.9; }
+    }
+
+    /* Glow pulse */
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 20px #a855f740; }
+      50% { box-shadow: 0 0 40px #a855f780; }
+    }
+    .glow-pulse { animation: glowPulse 2s infinite; }
+
+    /* Slide animations */
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideOutLeft { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-40px); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    @keyframes rockSword { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+
+    .anim-fadeIn { animation: fadeIn 0.6s ease both; }
+    .anim-scaleIn { animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .anim-sword { animation: rockSword 4s ease-in-out infinite; }
+
+    /* Custom hover effects */
+    .btn-primary { transition: transform 0.15s, box-shadow 0.15s; }
+    .btn-primary:hover { transform: scale(1.05); }
+    .btn-primary:active { transform: scale(0.95); }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: scale(1.04) translateY(-4px); }
+    .answer-btn { transition: transform 0.15s, border-color 0.15s, background 0.15s; }
+    .answer-btn:hover:not(:disabled) { transform: scale(1.02) translateX(4px); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+const { motion, AnimatePresence } = window.Motion || {};
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const HEROES = [
+  { id: 1, name: "Invoker", role: "Мидер / Магический контроль", style: "Интеллектуальный маг", img: "https://cdn.dota2.com/apps/dota2/images/heroes/invoker_full.png", color: "#4fc3f7" },
+  { id: 2, name: "Pudge", role: "Оффлейн / Роумер", style: "Агрессивный охотник", img: "https://cdn.dota2.com/apps/dota2/images/heroes/pudge_full.png", color: "#ef5350" },
+  { id: 3, name: "Anti-Mage", role: "Кери / Фармер", style: "Пассивный кери", img: "https://cdn.dota2.com/apps/dota2/images/heroes/antimage_full.png", color: "#ab47bc" },
+  { id: 4, name: "Crystal Maiden", role: "Саппорт 5", style: "Командный саппорт", img: "https://cdn.dota2.com/apps/dota2/images/heroes/crystal_maiden_full.png", color: "#42a5f5" },
+  { id: 5, name: "Juggernaut", role: "Кери / Убийца", style: "Агрессивный кери", img: "https://cdn.dota2.com/apps/dota2/images/heroes/juggernaut_full.png", color: "#ffca28" },
+  { id: 6, name: "Lion", role: "Саппорт / Ганкер", style: "Контрольный саппорт", img: "https://cdn.dota2.com/apps/dota2/images/heroes/lion_full.png", color: "#ff7043" },
+  { id: 7, name: "Phantom Assassin", role: "Кери / Убийца", style: "Агрессивный убийца", img: "https://cdn.dota2.com/apps/dota2/images/heroes/phantom_assassin_full.png", color: "#ec407a" },
+  { id: 8, name: "Lina", role: "Мидер / Нюкер", style: "Нюкер-убийца", img: "https://cdn.dota2.com/apps/dota2/images/heroes/lina_full.png", color: "#ff5722" },
+  { id: 9, name: "Earthshaker", role: "Оффлейн / Инициатор", style: "Командный инициатор", img: "https://cdn.dota2.com/apps/dota2/images/heroes/earthshaker_full.png", color: "#8d6e63" },
+  { id: 10, name: "Drow Ranger", role: "Кери / Снайпер", style: "Пассивный фармер", img: "https://cdn.dota2.com/apps/dota2/images/heroes/drow_ranger_full.png", color: "#80cbc4" },
+  { id: 11, name: "Axe", role: "Оффлейн / Инициатор", style: "Агрессивный инициатор", img: "https://cdn.dota2.com/apps/dota2/images/heroes/axe_full.png", color: "#f44336" },
+  { id: 12, name: "Witch Doctor", role: "Саппорт 5", style: "Командный нюкер", img: "https://cdn.dota2.com/apps/dota2/images/heroes/witch_doctor_full.png", color: "#26a69a" },
+];
+
+const QUIZ_QUESTIONS = [
+  { id:1, question:"Игра началась. Твои первые действия?", icon:"⚔️",
+    answers:[
+      { text:"Сразу агрессить врага на лайне", weight:{aggressive:3,farm:0,team:1,micro:0,gank:1}},
+      { text:"Спокойно фармить крипов", weight:{aggressive:0,farm:3,team:0,micro:1,gank:0}},
+      { text:"Помочь союзникам на сложных лайнах", weight:{aggressive:0,farm:0,team:3,micro:0,gank:2}},
+      { text:"Изучать карту и строить план", weight:{aggressive:1,farm:1,team:1,micro:3,gank:1}},
+    ]},
+  { id:2, question:"Враг почти убит, но у тебя мало HP. Что делаешь?", icon:"💀",
+    answers:[
+      { text:"ИДЁМ ЗА НИМ ДО КОНЦА!", weight:{aggressive:3,farm:0,team:0,micro:1,gank:2}},
+      { text:"Отступаю, жизнь дороже", weight:{aggressive:0,farm:2,team:1,micro:2,gank:0}},
+      { text:"Прошу тиммейта добить", weight:{aggressive:0,farm:0,team:3,micro:1,gank:1}},
+      { text:"Попробую через спелл/предмет", weight:{aggressive:1,farm:0,team:0,micro:3,gank:1}},
+    ]},
+  { id:3, question:"Тиммейт просит помочь. Ты фармишь стек нейтралов. Что выберешь?", icon:"🗺️",
+    answers:[
+      { text:"Сразу иду помогать", weight:{aggressive:1,farm:0,team:3,micro:0,gank:2}},
+      { text:"Добью нейтралов и потом помогу", weight:{aggressive:0,farm:2,team:1,micro:2,gank:0}},
+      { text:"Скажу ему справляться самому", weight:{aggressive:1,farm:3,team:0,micro:0,gank:0}},
+      { text:"Оценю ситуацию и приму решение", weight:{aggressive:0,farm:1,team:2,micro:3,gank:1}},
+    ]},
+  { id:4, question:"Какую роль ты предпочитаешь?", icon:"🎭",
+    answers:[
+      { text:"Кери — я несу команду", weight:{aggressive:1,farm:3,team:0,micro:1,gank:0}},
+      { text:"Саппорт — я создаю условия", weight:{aggressive:0,farm:0,team:3,micro:2,gank:1}},
+      { text:"Мидер — я решаю исход игры", weight:{aggressive:2,farm:1,team:0,micro:3,gank:2}},
+      { text:"Оффлейн — я давлю и инициирую", weight:{aggressive:3,farm:0,team:1,micro:1,gank:2}},
+    ]},
+  { id:5, question:"Как ты относишься к тимфайтам?", icon:"⚡",
+    answers:[
+      { text:"ОБОЖАЮ — прыгаю первым!", weight:{aggressive:3,farm:0,team:1,micro:1,gank:2}},
+      { text:"Жду правильного момента", weight:{aggressive:1,farm:0,team:2,micro:3,gank:0}},
+      { text:"Стараюсь избегать и фармить", weight:{aggressive:0,farm:3,team:0,micro:1,gank:0}},
+      { text:"Помогаю команде с тылу", weight:{aggressive:0,farm:0,team:3,micro:2,gank:1}},
+    ]},
+  { id:6, question:"Твой стиль передвижения по карте?", icon:"🌊",
+    answers:[
+      { text:"Постоянно ганкаю чужие лайны", weight:{aggressive:2,farm:0,team:1,micro:1,gank:3}},
+      { text:"Сижу на лайне и фармлю", weight:{aggressive:0,farm:3,team:0,micro:1,gank:0}},
+      { text:"Помогаю там, где нужно", weight:{aggressive:0,farm:0,team:3,micro:2,gank:1}},
+      { text:"Контролирую руны и нейтралов", weight:{aggressive:1,farm:2,team:0,micro:3,gank:1}},
+    ]},
+  { id:7, question:"Что важнее в Dota 2?", icon:"🏆",
+    answers:[
+      { text:"Личный скилл и кайри", weight:{aggressive:1,farm:3,team:0,micro:3,gank:0}},
+      { text:"Командная работа и синергия", weight:{aggressive:0,farm:0,team:3,micro:1,gank:1}},
+      { text:"Агрессия и доминирование", weight:{aggressive:3,farm:0,team:0,micro:1,gank:2}},
+      { text:"Тактика и хладнокровие", weight:{aggressive:0,farm:1,team:2,micro:3,gank:0}},
+    ]},
+  { id:8, question:"Враг пушит твой трон. У тебя 30 секунд. Что делаешь?", icon:"🏰",
+    answers:[
+      { text:"Ставлю ультимативную защиту", weight:{aggressive:0,farm:0,team:3,micro:2,gank:0}},
+      { text:"Контратакую их базу", weight:{aggressive:3,farm:0,team:0,micro:1,gank:2}},
+      { text:"Собираю команду для последнего боя", weight:{aggressive:1,farm:0,team:3,micro:2,gank:0}},
+      { text:"Расчитываю тайминг атак", weight:{aggressive:0,farm:1,team:1,micro:3,gank:1}},
+    ]},
+  { id:9, question:"Какой предмет ты любишь покупать первым?", icon:"🛡️",
+    answers:[
+      { text:"Blade Mail / Blink Dagger — агрессия", weight:{aggressive:3,farm:0,team:0,micro:1,gank:2}},
+      { text:"Battle Fury / Manta Style — фарм", weight:{aggressive:0,farm:3,team:0,micro:1,gank:0}},
+      { text:"Arcane Boots / Mekansm — команда", weight:{aggressive:0,farm:0,team:3,micro:1,gank:0}},
+      { text:"Blink + Sheep Stick — контроль", weight:{aggressive:1,farm:0,team:1,micro:3,gank:2}},
+    ]},
+  { id:10, question:"Как ты реагируешь на проигрывающую ситуацию?", icon:"💪",
+    answers:[
+      { text:"Иду в ульта-агрессию, всё или ничего", weight:{aggressive:3,farm:0,team:0,micro:1,gank:2}},
+      { text:"Продолжаю фармить, жду своего часа", weight:{aggressive:0,farm:3,team:0,micro:2,gank:0}},
+      { text:"Координирую команду для камбека", weight:{aggressive:0,farm:0,team:3,micro:2,gank:1}},
+      { text:"Анализирую ошибки и исправляю тактику", weight:{aggressive:0,farm:1,team:2,micro:3,gank:0}},
+    ]},
+];
+
+const II = (n) => `https://cdn.dota2.com/apps/dota2/images/items/${n}_lg.png`;
+const HI = (n) => `https://cdn.dota2.com/apps/dota2/images/heroes/${n}_full.png`;
+
+const ITEM_BUILDS = [
+  { hero:"Anti-Mage", heroImg:HI("antimage"),
+    items:["Battle Fury","Manta Style","Abyssal Blade","Butterfly","Eye of Skadi","Black King Bar"],
+    itemImgs:[II("bfury"),II("manta"),II("abyssal_blade"),II("butterfly"),II("skadi"),II("black_king_bar")],
+    options:["Anti-Mage","Phantom Lancer","Morphling","Spectre"],
+    optionImgs:[HI("antimage"),HI("phantom_lancer"),HI("morphling"),HI("spectre")],
+    correct:0, explanation:"Battle Fury для сплит-пуша и фарма, Manta для уклонения от спеллов — классический закуп AM." },
+  { hero:"Pudge", heroImg:HI("pudge"),
+    items:["Blink Dagger","Aether Lens","Aghanim's Scepter","Pipe of Insight","Hood of Defiance","Heart of Tarrasque"],
+    itemImgs:[II("blink"),II("aether_lens"),II("ultimate_scepter"),II("pipe"),II("hood_of_defiance"),II("heart")],
+    options:["Tidehunter","Pudge","Axe","Dragon Knight"],
+    optionImgs:[HI("tidehunter"),HI("pudge"),HI("axe"),HI("dragon_knight")],
+    correct:1, explanation:"Aether Lens увеличивает дальность хука, Blink позволяет устраивать засады — типичный закуп Pudge-роумера." },
+  { hero:"Invoker", heroImg:HI("invoker"),
+    items:["Aghanim's Scepter","Octarine Core","Refresher Orb","Scythe of Vyse","Eul's Scepter","Force Staff"],
+    itemImgs:[II("ultimate_scepter"),II("octarine_core"),II("refresher"),II("sheepstick"),II("cyclone"),II("force_staff")],
+    options:["Rubick","Invoker","Zeus","Storm Spirit"],
+    optionImgs:[HI("rubick"),HI("invoker"),HI("zuus"),HI("storm_spirit")],
+    correct:1, explanation:"Refresher Orb для двойного ульта, Octarine для кулдаун редукции — максимальная магическая мощь Invoker." },
+  { hero:"Crystal Maiden", heroImg:HI("crystal_maiden"),
+    items:["Arcane Boots","Aether Lens","Glimmer Cape","Force Staff","Aghanim's Scepter","Ghost Scepter"],
+    itemImgs:[II("arcane_boots"),II("aether_lens"),II("glimmer_cape"),II("force_staff"),II("ultimate_scepter"),II("ghost")],
+    options:["Lina","Crystal Maiden","Witch Doctor","Lich"],
+    optionImgs:[HI("lina"),HI("crystal_maiden"),HI("witch_doctor"),HI("lich")],
+    correct:1, explanation:"Arcane Boots для маны команде, Aether Lens для дальности спеллов — идеальный саппорт-закуп CM." },
+  { hero:"Phantom Assassin", heroImg:HI("phantom_assassin"),
+    items:["Battle Fury","Desolator","Abyssal Blade","Skull Basher","Butterfly","Black King Bar"],
+    itemImgs:[II("bfury"),II("desolator"),II("abyssal_blade"),II("basher"),II("butterfly"),II("black_king_bar")],
+    options:["Phantom Assassin","Juggernaut","Slark","Void Spirit"],
+    optionImgs:[HI("phantom_assassin"),HI("juggernaut"),HI("slark"),HI("void_spirit")],
+    correct:0, explanation:"Desolator усиливает критический удар, Abyssal для сноса, Butterfly для уклонения — идеальный закуп PA." },
+  { hero:"Axe", heroImg:HI("axe"),
+    items:["Blink Dagger","Blade Mail","Crimson Guard","Aghanim's Scepter","Heart of Tarrasque","Black King Bar"],
+    itemImgs:[II("blink"),II("blade_mail"),II("crimson_guard"),II("ultimate_scepter"),II("heart"),II("black_king_bar")],
+    options:["Dragon Knight","Axe","Tidehunter","Centaur Warrunner"],
+    optionImgs:[HI("dragon_knight"),HI("axe"),HI("tidehunter"),HI("centaur")],
+    correct:1, explanation:"Blink + Blade Mail — классический инициирующий комбо Axe. Прыгнул, включил Blade Mail, заспинил всех." },
+];
+
+// ─── UTILS ──────────────────────────────────────────────────────────────────
+
+function getResultFromScores(scores) {
+  const max = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  const profiles = {
+    aggressive:{ role:"Агрессивный инициатор", desc:"Ты любишь давить, вести за собой и ломать планы врага. Предпочитаешь первым прыгать в бой.",
+      heroes:[HEROES.find(h=>h.name==="Axe"),HEROES.find(h=>h.name==="Pudge"),HEROES.find(h=>h.name==="Juggernaut")]},
+    farm:{ role:"Пассивный кери", desc:"Ты терпелив и стратегичен. Фармишь, набираешь силу и выигрываешь в поздней игре.",
+      heroes:[HEROES.find(h=>h.name==="Anti-Mage"),HEROES.find(h=>h.name==="Drow Ranger"),HEROES.find(h=>h.name==="Phantom Assassin")]},
+    team:{ role:"Командный игрок", desc:"Ты думаешь о команде прежде всего. Всегда там, где нужна помощь, создаёшь условия для победы.",
+      heroes:[HEROES.find(h=>h.name==="Crystal Maiden"),HEROES.find(h=>h.name==="Earthshaker"),HEROES.find(h=>h.name==="Witch Doctor")]},
+    micro:{ role:"Интеллектуальный игрок", desc:"Ты анализируешь, просчитываешь и принимаешь оптимальные решения. Твой скилл — в голове.",
+      heroes:[HEROES.find(h=>h.name==="Invoker"),HEROES.find(h=>h.name==="Lina"),HEROES.find(h=>h.name==="Lion")]},
+    gank:{ role:"Ганкер-роумер", desc:"Ты везде и нигде. Появляешься внезапно, убиваешь быстро и исчезаешь. Кошмар для вражеских лайнеров.",
+      heroes:[HEROES.find(h=>h.name==="Lion"),HEROES.find(h=>h.name==="Pudge"),HEROES.find(h=>h.name==="Lina")]},
+  };
+  return profiles[max];
+}
+
+function getDailyHero() {
+  try {
+    const stored = localStorage.getItem("dotamind_daily");
+    if (stored) { const p=JSON.parse(stored); if(p.date===new Date().toDateString()) return p.hero; }
+    const hero = HEROES[Math.floor(Math.random()*HEROES.length)];
+    localStorage.setItem("dotamind_daily", JSON.stringify({date:new Date().toDateString(),hero}));
+    return hero;
+  } catch(e) { return HEROES[0]; }
+}
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem("dotamind_leaderboard")||"[]"); } catch(e){ return []; }
+}
+function saveScore(name,score) {
+  try {
+    const board=getLeaderboard();
+    board.push({name,score,date:new Date().toLocaleDateString("ru-RU")});
+    board.sort((a,b)=>b.score-a.score);
+    localStorage.setItem("dotamind_leaderboard",JSON.stringify(board.slice(0,10)));
+  } catch(e){}
+}
+
+// ─── SWORD SVG ───────────────────────────────────────────────────────────────
+function SwordSVG({size=96}) {
+  const id = `sg${size}`;
+  return (
+    <svg width={size} height={size} viewBox="0 0 96 96" fill="none">
+      <path d="M16 80L48 8L80 80" stroke={`url(#${id})`} strokeWidth="3.5" strokeLinecap="round"/>
+      <path d="M26 58H70" stroke={`url(#${id})`} strokeWidth="3" strokeLinecap="round"/>
+      <circle cx="48" cy="48" r="6" fill="#a855f7"/>
+      <circle cx="48" cy="48" r="12" stroke="rgba(168,85,247,0.25)" strokeWidth="1.5"/>
+      <defs>
+        <linearGradient id={id} x1="16" y1="80" x2="80" y2="8" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#a855f7"/><stop offset="0.5" stopColor="#ef4444"/><stop offset="1" stopColor="#3b82f6"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+// ─── PARTICLES ───────────────────────────────────────────────────────────────
+function Particles() {
+  const colors = ["#a855f7","#ef4444","#3b82f6","#ec4899"];
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {[...Array(18)].map((_,i)=>{
+        const c=colors[i%4];
+        const left=`${(i*13+7)%97}%`;
+        const top=`${(i*17+11)%95}%`;
+        const dur=3+(i%4);
+        const del=i*0.4;
+        return (
+          <div key={i} style={{
+            position:"absolute", width:2+(i%3), height:2+(i%3),
+            left, top, borderRadius:"50%", background:c,
+            boxShadow:`0 0 6px ${c}`,
+            animation:`float ${dur}s ease-in-out ${del}s infinite`,
+          }}/>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── LOADING SCREEN ──────────────────────────────────────────────────────────
+function LoadingScreen({onDone}) {
+  const [progress,setProgress]=useState(0);
+  const [phase,setPhase]=useState(0);
+  const [visible,setVisible]=useState(true);
+  const phases=["Загрузка героев...","Инициализация карты...","Подготовка артефактов...","Добро пожаловать!"];
+
+  useEffect(()=>{
+    const iv=setInterval(()=>{
+      setProgress(p=>{
+        const n=p+Math.random()*8+2;
+        if(n>=100){clearInterval(iv);setTimeout(()=>{setVisible(false);setTimeout(onDone,400)},500);return 100;}
+        setPhase(Math.floor((n/100)*phases.length));
+        return n;
+      });
+    },80);
+    return ()=>clearInterval(iv);
+  },[]);
+
+  if(!visible) return null;
+  return (
+    <div style={{
+      position:"fixed",inset:0,zIndex:9999,
+      display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
+      background:"linear-gradient(135deg,#0a0a0f 0%,#0d0320 50%,#0a0a0f 100%)",
+      transition:"opacity 0.4s", opacity:visible?1:0,
+    }}>
+      <div className="anim-scaleIn" style={{textAlign:"center",marginBottom:48}}>
+        <div className="anim-sword" style={{display:"inline-block",marginBottom:16}}>
+          <SwordSVG size={72}/>
+        </div>
+        <h1 style={{fontFamily:"'Cinzel',serif",fontSize:48,fontWeight:900,letterSpacing:"0.12em",
+          background:"linear-gradient(90deg,#a855f7,#ef4444,#3b82f6)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>
+          DOTA MIND
+        </h1>
+      </div>
+      <div style={{width:300,marginBottom:16}}>
+        <div style={{height:4,borderRadius:9999,overflow:"hidden",background:"rgba(255,255,255,0.1)"}}>
+          <div style={{height:"100%",borderRadius:9999,
+            background:"linear-gradient(90deg,#a855f7,#ef4444,#3b82f6)",
+            width:`${progress}%`,transition:"width 0.1s"}}/>
+        </div>
+      </div>
+      <p style={{fontSize:12,letterSpacing:"0.12em",textTransform:"uppercase",color:"#a855f7"}}>
+        {phases[Math.min(phase,phases.length-1)]}
+      </p>
+    </div>
+  );
+}
+
+// ─── HERO CARD ───────────────────────────────────────────────────────────────
+function HeroCard({hero,delay=0}) {
+  return (
+    <div className="card-hover" style={{
+      borderRadius:12,overflow:"hidden",cursor:"pointer",position:"relative",
+      background:"rgba(255,255,255,0.04)",
+      border:`1px solid ${hero.color}40`,
+      backdropFilter:"blur(12px)",
+      boxShadow:`0 4px 30px ${hero.color}20`,
+      animation:`fadeIn 0.5s ease ${delay}s both`,
+    }}>
+      <div style={{position:"relative",height:160,overflow:"hidden"}}>
+        <img src={hero.img} alt={hero.name} style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"top"}}
+          onError={e=>{e.target.style.display="none";}}/>
+        <div style={{position:"absolute",inset:0,background:`linear-gradient(180deg,transparent 40%,rgba(10,10,20,0.95) 100%)`}}/>
+        <div style={{position:"absolute",inset:0,background:`radial-gradient(circle at top right,${hero.color}15,transparent 70%)`}}/>
+      </div>
+      <div style={{padding:12}}>
+        <h3 style={{fontWeight:900,fontSize:16,color:"#fff"}}>{hero.name}</h3>
+        <p style={{fontSize:12,marginTop:2,color:hero.color}}>{hero.role}</p>
+        <p style={{fontSize:12,marginTop:4,opacity:0.5,color:"#fff"}}>{hero.style}</p>
+      </div>
+      <div style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:"50%",
+        background:hero.color,boxShadow:`0 0 8px ${hero.color}`}}/>
+    </div>
+  );
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function Nav({page,onNavigate}) {
+  if(page==="home") return null;
+  return (
+    <nav style={{
+      position:"fixed",top:0,left:0,right:0,zIndex:40,
+      display:"flex",alignItems:"center",justifyContent:"space-between",
+      padding:"16px 24px",
+      background:"rgba(10,10,20,0.85)",backdropFilter:"blur(20px)",
+      borderBottom:"1px solid rgba(168,85,247,0.15)",
+    }}>
+      <button onClick={()=>onNavigate("home")} style={{
+        display:"flex",alignItems:"center",gap:8,
+        fontFamily:"'Cinzel',serif",fontSize:18,fontWeight:900,letterSpacing:"0.05em",
+        background:"linear-gradient(90deg,#a855f7,#ef4444)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",
+      }}>
+        <SwordSVG size={22}/> DOTA MIND
+      </button>
+      <div style={{display:"flex",gap:8}}>
+        {[["quiz","Тест"],["items","Закупы"],["leaderboard","Рейтинг"]].map(([p,l])=>(
+          <button key={p} onClick={()=>onNavigate(p)} style={{
+            fontSize:13,padding:"6px 12px",borderRadius:8,color:"rgba(255,255,255,0.6)",
+            transition:"color 0.15s",
+          }} onMouseEnter={e=>e.target.style.color="#fff"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.6)"}>
+            {l}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+// ─── HOME PAGE ───────────────────────────────────────────────────────────────
+function HomePage({onNavigate,dailyHero}) {
+  return (
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"0 16px",position:"relative"}}>
+      <div style={{position:"absolute",inset:0,opacity:0.05,
+        backgroundImage:"linear-gradient(#a855f7 1px,transparent 1px),linear-gradient(90deg,#a855f7 1px,transparent 1px)",
+        backgroundSize:"60px 60px"}}/>
+      <div className="anim-fadeIn" style={{textAlign:"center",position:"relative",zIndex:10,maxWidth:768}}>
+        <div className="anim-sword" style={{display:"inline-block",marginBottom:24}}>
+          <SwordSVG size={96}/>
+        </div>
+        <h1 style={{fontFamily:"'Cinzel',serif",fontSize:"clamp(36px,8vw,72px)",fontWeight:900,marginBottom:16,lineHeight:1.1,
+          background:"linear-gradient(135deg,#a855f7 0%,#ef4444 50%,#3b82f6 100%)",
+          WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>
+          DOTA MIND
+        </h1>
+        <h2 style={{fontSize:"clamp(20px,4vw,36px)",fontWeight:700,color:"#fff",marginBottom:16,animationDelay:"0.3s"}} className="anim-fadeIn">
+          Какой ты мейн по стилю игры?
+        </h2>
+        <p style={{fontSize:18,opacity:0.6,color:"#fff",marginBottom:40,animationDelay:"0.5s"}} className="anim-fadeIn">
+          Пройди тест и узнай своего идеального героя
+        </p>
+        <div style={{display:"flex",flexWrap:"wrap",gap:16,justifyContent:"center",marginBottom:64}}>
+          <button onClick={()=>onNavigate("quiz")} className="btn-primary glow-pulse" style={{
+            padding:"16px 32px",borderRadius:12,fontWeight:900,fontSize:18,color:"#fff",
+            background:"linear-gradient(135deg,#a855f7,#7c3aed)",boxShadow:"0 0 30px rgba(168,85,247,0.4)",
+          }}>🎯 Начать тест</button>
+          <button onClick={()=>onNavigate("items")} className="btn-primary" style={{
+            padding:"16px 32px",borderRadius:12,fontWeight:900,fontSize:18,color:"#fff",
+            background:"rgba(255,255,255,0.07)",border:"1px solid rgba(239,68,68,0.4)",
+            boxShadow:"0 0 20px rgba(239,68,68,0.12)",
+          }}>🎮 Угадай героя по закупу</button>
+        </div>
+        {dailyHero && (
+          <div style={{borderRadius:16,padding:20,maxWidth:340,margin:"0 auto",
+            background:"rgba(255,255,255,0.04)",border:`1px solid ${dailyHero.color}30`,backdropFilter:"blur(10px)"}}>
+            <p style={{fontSize:11,textTransform:"uppercase",letterSpacing:"0.1em",opacity:0.5,color:"#fff",marginBottom:12}}>⭐ Герой дня</p>
+            <div style={{display:"flex",alignItems:"center",gap:16}}>
+              <div style={{width:64,height:64,borderRadius:12,overflow:"hidden",flexShrink:0,border:`2px solid ${dailyHero.color}60`}}>
+                <img src={dailyHero.img} alt={dailyHero.name} style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"top"}}/>
+              </div>
+              <div style={{textAlign:"left"}}>
+                <p style={{fontWeight:900,color:"#fff",fontSize:18}}>{dailyHero.name}</p>
+                <p style={{fontSize:14,color:dailyHero.color}}>{dailyHero.role}</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+      <button onClick={()=>onNavigate("leaderboard")} className="btn-primary" style={{
+        position:"fixed",bottom:24,right:24,padding:"12px 20px",borderRadius:12,
+        fontSize:14,fontWeight:700,color:"#fff",
+        background:"rgba(255,255,255,0.07)",border:"1px solid rgba(168,85,247,0.3)",backdropFilter:"blur(10px)",
+      }}>🏆 Рейтинг</button>
+    </div>
+  );
+}
+
+// ─── QUIZ PAGE ───────────────────────────────────────────────────────────────
+function QuizPage({onNavigate}) {
+  const [step,setStep]=useState(0);
+  const [scores,setScores]=useState({aggressive:0,farm:0,team:0,micro:0,gank:0});
+  const [selected,setSelected]=useState(null);
+  const [done,setDone]=useState(false);
+  const [result,setResult]=useState(null);
+  const [playerName,setPlayerName]=useState("");
+  const [savedScore,setSavedScore]=useState(false);
+  const [animKey,setAnimKey]=useState(0);
+  const q=QUIZ_QUESTIONS[step];
+
+  const handleAnswer=(answer)=>{
+    if(selected!==null) return;
+    setSelected(answer);
+    setTimeout(()=>{
+      const ns={...scores};
+      Object.entries(answer.weight).forEach(([k,v])=>{ns[k]=(ns[k]||0)+v;});
+      setScores(ns);
+      if(step+1>=QUIZ_QUESTIONS.length){const r=getResultFromScores(ns);setResult(r);setDone(true);}
+      else{setStep(s=>s+1);setSelected(null);setAnimKey(k=>k+1);}
+    },600);
+  };
+
+  const handleSave=()=>{
+    if(!playerName.trim()) return;
+    saveScore(playerName,Object.values(scores).reduce((a,b)=>a+b,0));
+    setSavedScore(true);
+  };
+
+  if(done&&result) return (
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"40px 16px"}}>
+      <div style={{maxWidth:640,width:"100%"}} className="anim-scaleIn">
+        <div style={{textAlign:"center",marginBottom:32}}>
+          <div style={{fontSize:56,marginBottom:16}}>🎊</div>
+          <h2 style={{fontSize:32,fontWeight:900,color:"#fff",marginBottom:8}}>Твой стиль игры:</h2>
+          <h3 style={{fontSize:22,fontWeight:700,color:"#a855f7"}}>{result.role}</h3>
+          <p style={{marginTop:16,fontSize:16,opacity:0.7,color:"#fff",maxWidth:400,margin:"16px auto 0"}}>{result.desc}</p>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:16,marginBottom:32}}>
+          {result.heroes.map((h,i)=>h&&<HeroCard key={h.id} hero={h} delay={i*0.15}/>)}
+        </div>
+        {!savedScore ? (
+          <div style={{borderRadius:12,padding:20,marginBottom:24,background:"rgba(255,255,255,0.04)",border:"1px solid rgba(168,85,247,0.3)"}}>
+            <p style={{color:"#fff",fontWeight:700,marginBottom:12}}>Сохранить результат в рейтинг?</p>
+            <div style={{display:"flex",gap:12}}>
+              <input value={playerName} onChange={e=>setPlayerName(e.target.value)}
+                placeholder="Твой никнейм..."
+                onKeyDown={e=>e.key==="Enter"&&handleSave()}
+                style={{flex:1,padding:"8px 16px",borderRadius:8,color:"#fff",background:"rgba(255,255,255,0.1)",
+                  border:"1px solid rgba(255,255,255,0.1)",outline:"none",fontSize:14}}/>
+              <button onClick={handleSave} style={{padding:"8px 20px",borderRadius:8,fontWeight:700,color:"#fff",
+                background:"linear-gradient(135deg,#a855f7,#7c3aed)",cursor:"pointer"}}>Сохранить</button>
+            </div>
+          </div>
+        ):(
+          <p style={{textAlign:"center",marginBottom:24,color:"#a855f7",fontWeight:600}}>✅ Результат сохранён!</p>
+        )}
+        <div style={{display:"flex",gap:16,justifyContent:"center"}}>
+          <button onClick={()=>{setStep(0);setScores({aggressive:0,farm:0,team:0,micro:0,gank:0});setDone(false);setSelected(null);setSavedScore(false);setPlayerName("");}}
+            style={{padding:"12px 24px",borderRadius:12,fontWeight:700,color:"#fff",background:"rgba(255,255,255,0.07)",
+              border:"1px solid rgba(255,255,255,0.15)",cursor:"pointer"}}>🔄 Пройти снова</button>
+          <button onClick={()=>onNavigate("home")} style={{padding:"12px 24px",borderRadius:12,fontWeight:700,color:"#fff",
+            background:"linear-gradient(135deg,#a855f7,#7c3aed)",cursor:"pointer"}}>🏠 Главная</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"40px 16px"}}>
+      <div style={{maxWidth:560,width:"100%"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}>
+          <button onClick={()=>onNavigate("home")} style={{color:"rgba(255,255,255,0.4)",fontSize:14,cursor:"pointer"}}
+            onMouseEnter={e=>e.target.style.color="rgba(255,255,255,0.8)"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.4)"}>← Назад</button>
+          <div style={{display:"flex",gap:6,alignItems:"center"}}>
+            {QUIZ_QUESTIONS.map((_,i)=>(
+              <div key={i} style={{height:6,borderRadius:9999,transition:"all 0.3s",
+                width:i===step?24:8,
+                background:i<step?"#a855f7":i===step?"#ef4444":"rgba(255,255,255,0.15)"}}/>
+            ))}
+          </div>
+          <span style={{fontSize:14,color:"rgba(255,255,255,0.4)"}}>{step+1}/{QUIZ_QUESTIONS.length}</span>
+        </div>
+        <div key={animKey} className="anim-fadeIn">
+          <div style={{textAlign:"center",marginBottom:32}}>
+            <div style={{display:"inline-flex",alignItems:"center",justifyContent:"center",
+              width:64,height:64,borderRadius:16,marginBottom:16,
+              background:"linear-gradient(135deg,rgba(168,85,247,0.3),rgba(239,68,68,0.2))",
+              border:"1px solid rgba(168,85,247,0.5)",boxShadow:"0 0 24px rgba(168,85,247,0.25)"}}>
+              <span style={{fontSize:28}}>{q.icon}</span>
+            </div>
+            <h2 style={{fontSize:"clamp(18px,3vw,22px)",fontWeight:900,color:"#fff"}}>{q.question}</h2>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr",gap:12}}>
+            {q.answers.map((ans,i)=>{
+              const isSel=selected===ans;
+              return (
+                <button key={i} onClick={()=>handleAnswer(ans)} disabled={selected!==null}
+                  className="answer-btn"
+                  style={{
+                    width:"100%",textAlign:"left",padding:"16px 20px",borderRadius:12,fontWeight:500,color:"#fff",
+                    background:isSel?"linear-gradient(135deg,rgba(168,85,247,0.25),rgba(124,58,237,0.25))":"rgba(255,255,255,0.05)",
+                    border:isSel?"1px solid #a855f7":"1px solid rgba(255,255,255,0.1)",
+                    boxShadow:isSel?"0 0 20px rgba(168,85,247,0.2)":"none",
+                    backdropFilter:"blur(8px)",cursor:selected===null?"pointer":"default",fontSize:15,
+                  }}>
+                  <span style={{marginRight:12,opacity:0.6}}>{["A","B","C","D"][i]}.</span>{ans.text}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── ITEMS PAGE ───────────────────────────────────────────────────────────────
+function ItemsPage({onNavigate}) {
+  const [idx,setIdx]=useState(0);
+  const [answered,setAnswered]=useState(null);
+  const [score,setScore]=useState(0);
+  const [streak,setStreak]=useState(0);
+  const [best,setBest]=useState(0);
+  const [total,setTotal]=useState(0);
+  const [shuffle]=useState(()=>[...ITEM_BUILDS].sort(()=>Math.random()-0.5));
+  const [animKey,setAnimKey]=useState(0);
+
+  const current=shuffle[idx%shuffle.length];
+  const isCorrect=answered!==null&&answered===current.correct;
+
+  const handleAnswer=(optIdx)=>{
+    if(answered!==null) return;
+    const correct=optIdx===current.correct;
+    setAnswered(optIdx);
+    setTotal(t=>t+1);
+    if(correct){const ns=score+10+streak*5;setScore(ns);const nk=streak+1;setStreak(nk);setBest(b=>Math.max(b,nk));}
+    else{setStreak(0);}
+  };
+
+  const handleNext=()=>{setAnswered(null);setIdx(i=>i+1);setAnimKey(k=>k+1);};
+
+  return (
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"40px 16px"}}>
+      <div style={{maxWidth:560,width:"100%"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}>
+          <button onClick={()=>onNavigate("home")} style={{color:"rgba(255,255,255,0.4)",fontSize:14,cursor:"pointer"}}
+            onMouseEnter={e=>e.target.style.color="rgba(255,255,255,0.8)"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.4)"}>← Назад</button>
+          <div style={{display:"flex",gap:24,textAlign:"center"}}>
+            {[["Очки",score,"#a855f7"],["Стрик",streak>0?`🔥 ${streak}x`:streak,streak>2?"#ef4444":"#fff"],["Лучший",best,"#fff"]].map(([l,v,c])=>(
+              <div key={l}>
+                <p style={{fontSize:11,color:"rgba(255,255,255,0.4)",textTransform:"uppercase",letterSpacing:"0.08em"}}>{l}</p>
+                <p style={{fontSize:20,fontWeight:900,color:c}}>{v}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{borderRadius:16,padding:24,background:"rgba(255,255,255,0.04)",
+          border:"1px solid rgba(168,85,247,0.2)",backdropFilter:"blur(16px)"}}>
+          <p style={{textAlign:"center",color:"rgba(255,255,255,0.5)",fontSize:12,textTransform:"uppercase",
+            letterSpacing:"0.1em",marginBottom:20}}>Чей это закуп?</p>
+
+          {/* Items grid */}
+          <div key={animKey} style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8,marginBottom:28}}>
+            {current.items.map((item,i)=>(
+              <div key={i} title={item} className="group" style={{position:"relative"}}
+                style={{animationDelay:`${i*0.08}s`}} className="anim-scaleIn">
+                <div style={{
+                  aspectRatio:"1/1",borderRadius:12,overflow:"hidden",
+                  background:"linear-gradient(135deg,rgba(168,85,247,0.2),rgba(59,130,246,0.2))",
+                  border:"1px solid rgba(168,85,247,0.4)",boxShadow:"0 0 15px rgba(168,85,247,0.15)",
+                }}>
+                  <img src={current.itemImgs[i]} alt={item}
+                    style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}
+                    onError={e=>{e.target.style.display="none";e.target.parentNode.style.background="rgba(168,85,247,0.3)";}}/>
+                </div>
+                <div style={{
+                  position:"absolute",bottom:"calc(100% + 8px)",left:"50%",transform:"translateX(-50%)",
+                  padding:"4px 8px",borderRadius:8,fontSize:11,color:"#fff",fontWeight:600,
+                  background:"rgba(10,10,20,0.95)",border:"1px solid rgba(168,85,247,0.4)",
+                  pointerEvents:"none",whiteSpace:"nowrap",opacity:0,transition:"opacity 0.15s",
+                  zIndex:50,
+                }} onMouseEnter={e=>e.target.style.opacity=1}>
+                  {item}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Hero option cards */}
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
+            {current.options.map((opt,i)=>{
+              const isCor=i===current.correct;
+              const isCho=i===answered;
+              let border="rgba(255,255,255,0.12)";
+              let glow="none";
+              if(answered!==null){
+                if(isCor){border="#22c55e";glow="0 0 24px rgba(34,197,94,0.45)";}
+                else if(isCho){border="#ef4444";glow="0 0 24px rgba(239,68,68,0.45)";}
+              }
+              return (
+                <button key={i} onClick={()=>handleAnswer(i)} disabled={answered!==null}
+                  className="btn-primary"
+                  style={{
+                    position:"relative",borderRadius:12,overflow:"hidden",textAlign:"left",height:80,
+                    border:`2px solid ${border}`,boxShadow:glow,cursor:answered===null?"pointer":"default",
+                    transition:"border-color 0.2s,box-shadow 0.2s,transform 0.15s",
+                  }}>
+                  <img src={current.optionImgs[i]} alt={opt}
+                    style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",objectPosition:"top"}}
+                    onError={e=>{e.target.style.display="none";}}/>
+                  <div style={{position:"absolute",inset:0,background:"linear-gradient(90deg,rgba(5,5,15,0.88) 0%,rgba(5,5,15,0.4) 60%,transparent 100%)"}}/>
+                  {answered!==null&&isCor&&<div style={{position:"absolute",inset:0,background:"rgba(34,197,94,0.15)"}}/>}
+                  {answered!==null&&isCho&&!isCor&&<div style={{position:"absolute",inset:0,background:"rgba(239,68,68,0.15)"}}/>}
+                  <div style={{position:"relative",zIndex:10,padding:"8px 12px",height:"100%",display:"flex",flexDirection:"column",justifyContent:"flex-end"}}>
+                    <p style={{fontWeight:900,color:"#fff",fontSize:14,lineHeight:1.2}}>{opt}</p>
+                    {answered!==null&&isCor&&<p style={{fontSize:11,color:"#4ade80",fontWeight:700,marginTop:2}}>✓ Верно!</p>}
+                    {answered!==null&&isCho&&!isCor&&<p style={{fontSize:11,color:"#f87171",fontWeight:700,marginTop:2}}>✗ Неверно</p>}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Explanation */}
+          {answered!==null&&(
+            <div style={{
+              borderRadius:12,overflow:"hidden",marginBottom:16,
+              background:isCorrect?"rgba(34,197,94,0.08)":"rgba(239,68,68,0.08)",
+              border:`1px solid ${isCorrect?"rgba(34,197,94,0.25)":"rgba(239,68,68,0.25)"}`,
+              animation:"fadeIn 0.3s ease both",
+            }}>
+              <div style={{display:"flex",alignItems:"center",gap:16,padding:16}}>
+                <div style={{width:56,height:56,borderRadius:10,overflow:"hidden",flexShrink:0,
+                  border:"2px solid rgba(168,85,247,0.5)"}}>
+                  <img src={current.heroImg} alt={current.hero} style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"top"}}/>
+                </div>
+                <div>
+                  <p style={{fontWeight:900,color:"#fff",fontSize:14,marginBottom:4}}>{current.hero}</p>
+                  <p style={{fontSize:12,color:"rgba(255,255,255,0.7)",lineHeight:1.6}}>{current.explanation}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {answered!==null&&(
+            <button onClick={handleNext} className="btn-primary" style={{
+              width:"100%",padding:"12px",borderRadius:12,fontWeight:900,color:"#fff",fontSize:15,
+              background:"linear-gradient(135deg,#a855f7,#7c3aed)",boxShadow:"0 0 25px rgba(168,85,247,0.35)",
+              animation:"fadeIn 0.3s ease both",
+            }}>Следующий закуп →</button>
+          )}
+        </div>
+        <p style={{textAlign:"center",color:"rgba(255,255,255,0.25)",fontSize:12,marginTop:16}}>
+          Вопрос #{total+1} • Угадай героя по его предметам
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────────────────────────
+function LeaderboardPage({onNavigate}) {
+  const board=getLeaderboard();
+  const medals=["#FFD700","#C0C0C0","#CD7F32"];
+  return (
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"40px 16px"}}>
+      <div style={{maxWidth:440,width:"100%"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:32}}>
+          <button onClick={()=>onNavigate("home")} style={{color:"rgba(255,255,255,0.4)",fontSize:14,cursor:"pointer"}}
+            onMouseEnter={e=>e.target.style.color="rgba(255,255,255,0.8)"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.4)"}>← Назад</button>
+          <h2 style={{fontSize:24,fontWeight:900,color:"#fff"}}>🏆 Рейтинг</h2>
+          <div/>
+        </div>
+        {board.length===0?(
+          <div style={{textAlign:"center",padding:"64px 0",opacity:0.4,color:"#fff"}}>
+            <p style={{fontSize:48,marginBottom:16}}>🎮</p>
+            <p>Пока никто не играл.</p>
+            <p style={{fontSize:14,marginTop:8}}>Стань первым!</p>
+          </div>
+        ):(
+          <div>
+            {board.map((entry,i)=>(
+              <div key={i} className="anim-fadeIn" style={{
+                animationDelay:`${i*0.06}s`,
+                display:"flex",alignItems:"center",gap:16,
+                padding:"16px 20px",borderRadius:12,marginBottom:12,
+                background:i<3?`rgba(${i===0?"255,215,0":i===1?"192,192,192":"205,127,50"},0.08)`:"rgba(255,255,255,0.04)",
+                border:`1px solid ${i<3?medals[i]+"30":"rgba(255,255,255,0.08)"}`,
+                backdropFilter:"blur(8px)",
+              }}>
+                <span style={{fontSize:20,fontWeight:900,width:32,textAlign:"center",
+                  color:i<3?medals[i]:"rgba(255,255,255,0.3)"}}>
+                  {i<3?["🥇","🥈","🥉"][i]:`#${i+1}`}
+                </span>
+                <div style={{flex:1}}>
+                  <p style={{fontWeight:700,color:"#fff"}}>{entry.name}</p>
+                  <p style={{fontSize:12,color:"rgba(255,255,255,0.4)"}}>{entry.date}</p>
+                </div>
+                <span style={{fontWeight:900,fontSize:18,color:"#a855f7"}}>{entry.score}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <button onClick={()=>onNavigate("quiz")} className="btn-primary" style={{
+          marginTop:32,width:"100%",padding:"16px",borderRadius:12,fontWeight:900,color:"#fff",fontSize:16,
+          background:"linear-gradient(135deg,#a855f7,#7c3aed)",boxShadow:"0 0 30px rgba(168,85,247,0.35)",
+        }}>🎯 Пройти тест</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ─────────────────────────────────────────────────────────────────────
+function App() {
+  const [loading,setLoading]=useState(true);
+  const [page,setPage]=useState("home");
+  const [dailyHero]=useState(()=>getDailyHero());
+
+  const navigate=(p)=>{setPage(p);window.scrollTo(0,0);};
+
+  return (
+    <div style={{minHeight:"100vh",position:"relative",
+      background:"linear-gradient(135deg,#0a0a0f 0%,#0d0320 40%,#0a0a1a 70%,#0a0a0f 100%)",
+      fontFamily:"'Inter',sans-serif"}}>
+      <Particles/>
+      {loading&&<LoadingScreen onDone={()=>setLoading(false)}/>}
+      {!loading&&(
+        <>
+          <Nav page={page} onNavigate={navigate}/>
+          <div style={page!=="home"?{paddingTop:64}:{}}>
+            {page==="home"&&<HomePage onNavigate={navigate} dailyHero={dailyHero}/>}
+            {page==="quiz"&&<QuizPage onNavigate={navigate}/>}
+            {page==="items"&&<ItemsPage onNavigate={navigate}/>}
+            {page==="leaderboard"&&<LeaderboardPage onNavigate={navigate}/>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
